@@ -17,7 +17,7 @@ For example:
 
 ```java
 private static final String[] OPERATORS = {
-  "+", "-", "*", "/", `>`, `<`, ">=", "<=", // and all other operators.
+  "+", "-", "*", "/", ">", "<", ">=", "<=", // and all other operators.
 };
 private static final String[] KEYWORDS = {
   "interface", "class", "enum", "private", "public", "protected", // all other operators
@@ -71,8 +71,8 @@ And by calling adjacent(`>>>`), we get a parser that parses three adjacent `>` t
 One catch is that we need to make sure `>>` is not a prefix of `>>>` so to get the parser for `>>` operator, we will need to do a little bit of tweaking as:
 
 ```java
-static final Parser<?> UNSIGNED_RIGHT_SHIFT = adjacent(`>>>`);
-static final Parser<?> RIGHT_SHIFT = UNSIGNED_RIGHT_SHIFT.not().next(adjacent(`>>`));
+static final Parser<?> UNSIGNED_RIGHT_SHIFT = adjacent(">>>");
+static final Parser<?> RIGHT_SHIFT = UNSIGNED_RIGHT_SHIFT.not().next(adjacent(">>"));
 ```
 
 And that's about it. The same code can be applied to `<<` and `<<<`.
