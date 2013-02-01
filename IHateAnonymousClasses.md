@@ -1,6 +1,6 @@
 # I Hate Anonyous Classes!
 
-As you might have guessed, the whole idea of jparsec is pretty much based on a functional mind set. After starting using jparsec, it won't take long for you to find yourself implementing [Map](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map.java), [Map2](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map2.java), [Map3](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map3.java) etc a lot. And implementing them using anonymous classes can be verbose. For example, we have a Parser<A>, Parser<B> and a Parser<C> and they will be sequentially executed and the 3 result objects will be used to construct a D, as in:
+As you might have guessed, the whole idea of jparsec is pretty much based on a functional mind set. After starting using jparsec, it won't take long for you to find yourself implementing [Map](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map.java), [Map2](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map2.java), [Map3](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/functors/Map3.java) etc a lot. And implementing them using anonymous classes can be verbose. For example, we have a `Parser<A>`, `Parser<B>` and a `Parser<C>` and they will be sequentially executed and the 3 result objects will be used to construct a D, as in:
 
 ```java
 Parser<D> d = Parsers.sequence(a, b, c, new Map3<A, B, C, D>() {
@@ -30,7 +30,7 @@ So what would we do if in case we are in a dynamic language like Ruby that's not
 d = sequence(a, b, c) do |ipod, panda, kingkong|
   new D(ipod, panda, kingkong);
 end
-``` 
+```
 
 And what do the functional nerds do in Haskell? You mean like this?
 
@@ -113,13 +113,14 @@ Parser<Expression> expression = new OperatorTable<Expression>()
   .infixr(conditionalOperator(ref.lazy()), 50)
   ....;
 ref.set(expression);
-``` 
+```
 
 And if you now see what I'm really up to, and unsurprisingly not impressed by the extra noises in the anonymous classes, here's how we can do it differently with Mapper:
 
 ```java
 static Parser<Binary<Expression>> conditionalOperator(Parser<Expression> consequence) {
-  return Mapper.<Expression>curry(ConditionalExpression.class).infix(consequence.between(terminals.token("?"), terminals.token(":")));
+  return Mapper.<Expression>curry(ConditionalExpression.class)
+             .infix(consequence.between(terminals.token("?"), terminals.token(":")));
 }
 ```
 
@@ -131,7 +132,8 @@ And using the `_` method to explicitly ignore the return values of the "?" and "
 import static org.codehaus.jparsec.misc.Mapper._;
 
 static Parser<Binary<Expression>> conditionalOperator(Parser<Expression> consequence) {
-  return Mapper.<Expression>curry(ConditionalExpression.class).infix(_(terminals.token("?")), consequence, _(terminals.token(":")));
+  return Mapper.<Expression>curry(ConditionalExpression.class)
+          .infix(_(terminals.token("?")), consequence, _(terminals.token(":")));
 }
 ```
 
