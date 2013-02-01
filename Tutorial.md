@@ -298,7 +298,7 @@ public class Calculator {
   
   public static final Parser<Double> CALCULATOR = calculator(NUMBER).from(TOKENIZER, IGNORED);
 }
-```java
+```
 
 ## Summary
 
