@@ -27,7 +27,7 @@ So how does one create Parser object? The following are the most important class
     ```java
     Parser<Foo> a = Parsers.or(b, c, d);
     ```
-* [next](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L114)/[sequence](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java#L157]: This is the sequential combinator. Production rule `A ::= BCD` can be represented as:
+* [next](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L114)/[sequence](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java#L157): This is the sequential combinator. Production rule `A ::= BCD` can be represented as:
 
     ```java
     Parser<Foo> a = Parsers.sequence(b,c,d);
@@ -39,7 +39,7 @@ So how does one create Parser object? The following are the most important class
 
    Implementing anonymous class for the Map interfaces could be verbose though. A convenience [Mapper](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/misc/Mapper.class) class is provided to simplify the syntax. It requires additional dependency on [cglib](http://cglib.sourceforge.net/)
    
-* [many](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L145)/[many1](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L160]: These combinators implement the "kleene star" and "kleene cross" logic in BNF. `A ::= B*` is represented as:
+* [many](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L145)/[many1](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parser.java#L160): These combinators implement the "kleene star" and "kleene cross" logic in BNF. `A ::= B*` is represented as:
 
     ```java
     Parser<Foo> foo = ...;
