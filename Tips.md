@@ -84,3 +84,59 @@ Scanners.DECIMAL.or(Scanners.INTEGER).sepBy(Scanners.isChar(',')).parse("1,2.5")
 ```
 
 Another fix is to use the `longer()` combinator. It will force [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java) to be run, even if the first alternative succeeds. The down side though, is that `longer()` runs slower.
+
+## Working with position in source
+
+When building an AST from a source, it might be useful to associate locations in the source to AST's nodes, eg. for debugging purpose, editor manipulation, syntax highlighting... jparsec offers a couple of solutions to retrieve either or both the position in the source code and the actual parsed string for any Parser.
+
+If you have access to the source at parser creation time, you can use `token()` to retrieve the indices of the parser and retrieves a substring from the source through indices:
+
+```java
+final String source = ...;
+
+parser.token().map(token-> {
+  return new AnnotatedFoo((Foo) token.getValue(), source.substring(token.getIndex(), token.length()));
+});
+```
+
+Another possibility to retrieve the indices is using [Parsers.INDEX](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java) which is a parser producing the current index in the  source:
+
+```java
+Mapper.curry(LocationAnnotated.class).sequence(Parsers.INDEX, fooParser, Parsers.INDEX);
+
+public class LocationAnnotated<T> {
+  public LocationAnnotated(int begin, T value, int end) {...}
+}
+```
+
+If you don't mind the cost of parsing over the same source twice, you can do:
+
+```java
+Parser<SourceAnnotated<T>> annotateWithSource(Parser<T> parser) {
+  return Mapper.curry(SourceAnnotated.class).sequence(parser.source().peek(), parser);
+}
+
+public class SourceAnnotated<T> {
+  public SourceAnnotated(String source, T value) {...}
+}
+```
+
+Finally, you can use `locate()` method on any `Parser` in conjunction with a return value implementing [Locatable](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Locatable.java) to be fed the positions in the source, and the source itself, when parsed:
+
+```java
+public class AnnotatedValue implements Locatable {
+ ...
+ 
+  @Override
+  public void setSource(String source) {
+  ...
+  }
+ 
+  @Override
+  public void setLocation(int beginIndex, int endIndex) { 
+  ...
+  }
+}
+
+Mapper.curry(AnnotatedValue.class).sequence(parser).locate();
+```
