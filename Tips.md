@@ -120,23 +120,3 @@ public class SourceAnnotated<T> {
   public SourceAnnotated(String source, T value) {...}
 }
 ```
-
-Finally, you can use `locate()` method on any `Parser` in conjunction with a return value implementing [Locatable](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Locatable.java) to be fed the positions in the source, and the source itself, when parsed:
-
-```java
-public class AnnotatedValue implements Locatable {
- ...
- 
-  @Override
-  public void setSource(String source) {
-  ...
-  }
- 
-  @Override
-  public void setLocation(int beginIndex, int endIndex) { 
-  ...
-  }
-}
-
-Mapper.curry(AnnotatedValue.class).sequence(parser).locate();
-```
