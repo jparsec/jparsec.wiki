@@ -48,8 +48,10 @@ static final Parser<Void> IGNORED =
 With the number literal tokenizer and the [OPERATORS](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Operators.java) constant, our tokenizer will be:
 
 ```java
-static final Parser<?> TOKENIZER = OPERATORS.tokenizer().or(Terminals.DecimalLiteral.TOKENIZER);
+static final Parser<?> TOKENIZER = OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
 ```
+
+Note the use of `cast()` which (ab)uses Java generics to force compiler to handle properly this definition.
 
 And given any syntactical parser, we will be able to chain it with the tokenizer and ignore the whitespaces and comments:
 
