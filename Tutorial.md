@@ -45,7 +45,7 @@ static final Parser<Void> IGNORED =
 
 ### Put them together
 
-With the number literal tokenizer and the [OPERATORS](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/codehaus/jparsec/Operators.java) constant, our tokenizer will be:
+With the number literal tokenizer and the OPERATORS constant, our tokenizer will be:
 
 ```java
 static final Parser<?> TOKENIZER = OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
