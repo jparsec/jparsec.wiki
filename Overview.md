@@ -115,6 +115,7 @@ ref.set(expr);
 
 As many can occur 0 times, we have a potential left recursion here.
 
-Although left recursive grammar isn't generally supported, the most common case of left recursion stems from left associative binary operator, which is handled by [OperatorTable](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/OperatorTable.java).
+Although left recursive grammar isn't generally supported, the most common case of left recursion stems from left associative binary operator, which is handled by [OperatorTable]
+(https://github.com/abailly/jparsec/blob/master/jparsec/src/main/java/org/codehaus/jparsec/OperatorTable.java).
 
 Please see [jparsec Tips](wiki/Tips) for tips and catches.
