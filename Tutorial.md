@@ -22,11 +22,11 @@ First, let's create our tokenizer. The tokenizer should be able to recognize dec
 
 ### Number literal
 
-The prebuilt [Terminals.DecimalLiteral](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Terminals.java) can be used to tokenize decimal literals.
+The prebuilt [Terminals.DecimalLiteral](https://github.com/abailly/jparsec/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Terminals.java) can be used to tokenize decimal literals.
 
 ### Operators
 
-An instance of [Terminals](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Terminals.java) can be created to manage our operators:
+An instance of [Terminals](https://github.com/abailly/jparsec/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Terminals.java) can be created to manage our operators:
 
 ```java
 private static final Terminals OPERATORS = Terminals.operators("+","-","*","/", "(", ")");
@@ -45,7 +45,7 @@ static final Parser<Void> IGNORED =
 
 ### Put them together
 
-With the number literal tokenizer and the [OPERATORS](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Operators.java) constant, our tokenizer will be:
+With the number literal tokenizer and the [OPERATORS](https://github.com/abailly/jparsec/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Operators.java) constant, our tokenizer will be:
 
 ```java
 static final Parser<?> TOKENIZER = OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
