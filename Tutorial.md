@@ -7,8 +7,8 @@ Our calculator should be able to:
 * support calculation of decimal numbers.
 * support Operators such as '+', '-', '*', '/'.
 * '(' and ')' can be used to group expression.
-* To make the parser more interesting, we'll allow java style single-line comment started by a "//" and block comment enclosed by "/*" and "*/".
-* In math, we typically omit the '*' operator for multiplication. For example: "3a" is equivalent to "3*a". Though for simplicity, we don't include symbols in the calculator, we still want to allow whitespace as an alternative syntax for multiplication.
+* To make the parser more interesting, we'll allow java style single-line comment started by a "//" and block comment enclosed by "/\*" and "\*/".
+* In math, we typically omit the '\*' operator for multiplication. For example: "3a" is equivalent to "3\*a". Though for simplicity, we don't include symbols in the calculator, we still want to allow whitespace as an alternative syntax for multiplication.
 
 A typical parsing process takes 2 steps:
 
