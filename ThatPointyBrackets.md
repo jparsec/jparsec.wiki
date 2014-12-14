@@ -7,7 +7,8 @@ In C++, nested template had (does it still?) a special requirement that you cann
 Java however, doesn't have this limitation. It is still the job of the parser to properly disambiguate `>>` in expression from `>>` in nested generic types.
 
 One possible solution is to muck around with the grammar so that `>>` is used in both generics and expression. The cost is that multiple not-so-intuitive production rules need to be introduced to work around the ambiguity.
-Solution in jparsec
+
+**Solution in jparsec**
 
 Jparsec provides a simpler solution (check out the Java parser sample in the source code).
 
@@ -16,13 +17,11 @@ In lexical analysis phase, `<` and `>` characters are uniformly tokenized indivi
 For example:
 
 ```java
-private static final String[] OPERATORS = {
-  "+", "-", "*", "/", ">", "<", ">=", "<=", // and all other operators.
-};
-private static final String[] KEYWORDS = {
-  "interface", "class", "enum", "private", "public", "protected", // all other operators
-};
-private static final Terminals TERMINALS = Terminals.caseSensitive(OPERATORS, KEYWORDS);
+private static final Terminals TERMINALS = Terminals
+    .operators("+", "-", "*", "/", ">", "<", ">=", "<=") // and all other operators.
+    .words(Scanners.IDENTIFIER)
+    .keywords("interface", "class", "enum", "private", "public", "protected")
+    .build();
 //...
 ```
 
@@ -35,14 +34,14 @@ By adjacent, I mean that they have to be next to each other in the original sour
 Luckily, the Token class carries the physical index in the original source. By using the next() combinator, we can specially handle the "adjacency":
 
 ```java
-public static Parser<Token> adjacent(Parser<List<Token>> parser, final String name) {
+public static Parser<Token> adjacent(Parser<List<Token>> parser, final Parser<?> otherwise) {
   return parser.next(new Map<List<Token>, Parser<Object>>() {
-    public Parser<Object> map(List<Token> tokens) {
+    @Override public Parser<?> map(List<Token> tokens) {
       if (tokens.isEmpty()) return Parsers.always();
       int offset = tokens.get(0).index();
       for (Token token : tokens) {
         if (token.index() != offset) {
-          return Parsers.expect(name);
+          return otherwise;
         }
         offset += token.length();
       }
@@ -58,11 +57,11 @@ And then we can use the `list()` combinator to turn a the special operator strin
 
 ```java
 public static Parser<Token> adjacent(String operator) {
-  List<Parser<Token>> parsers = new ArrayList<Parser<Token>>(operator.length());
+  List<Parser<Token>> parsers = new ArrayList<>(operator.length());
   for (int i = 0; i < operator.length(); i++) {
     parsers.add(TERMINALS.token(Character.toString(operator.charAt(i))));
   }
-  return adjacent(Parsers.list(parsers), operator);
+  return adjacent(Parsers.list(parsers), Parsers.expect(operator));
 }
 ```
 
