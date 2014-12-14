@@ -22,7 +22,6 @@ private static final Terminals TERMINALS = Terminals
     .words(Scanners.IDENTIFIER)
     .keywords("interface", "class", "enum", "private", ...)
     .build();
-//...
 ```
 
 Now that makes it real simple for parsing nested generic types with the pointy brackets. But what about the `<<` and `>>` operators used in expression?
@@ -34,7 +33,8 @@ By adjacent, I mean that they have to be next to each other in the original sour
 Luckily, the Token class carries the physical index in the original source. By using the next() combinator, we can specially handle the "adjacency":
 
 ```java
-public static Parser<Token> adjacent(Parser<List<Token>> parser, final Parser<?> otherwise) {
+public static Parser<Token> adjacent(
+    Parser<List<Token>> parser, final Parser<?> otherwise) {
   return parser.next(new Map<List<Token>, Parser<Object>>() {
     @Override public Parser<?> map(List<Token> tokens) {
       if (tokens.isEmpty()) return Parsers.always();
