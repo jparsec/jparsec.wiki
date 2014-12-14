@@ -18,9 +18,9 @@ For example:
 
 ```java
 private static final Terminals TERMINALS = Terminals
-    .operators("+", "-", "*", "/", ">", "<", ">=", "<=") // and all other operators.
+    .operators("+", "-", "*", "/", ">", "<", ">=", "<=", ...)
     .words(Scanners.IDENTIFIER)
-    .keywords("interface", "class", "enum", "private", "public", "protected")
+    .keywords("interface", "class", "enum", "private", ...)
     .build();
 //...
 ```
@@ -71,7 +71,8 @@ One catch is that we need to make sure `>>` is not a prefix of `>>>` so to get t
 
 ```java
 static final Parser<?> UNSIGNED_RIGHT_SHIFT = adjacent(">>>");
-static final Parser<?> RIGHT_SHIFT = UNSIGNED_RIGHT_SHIFT.not().next(adjacent(">>"));
+static final Parser<?> RIGHT_SHIFT = UNSIGNED_RIGHT_SHIFT.not()
+    .next(adjacent(">>"));
 ```
 
 And that's about it. The same code can be applied to `<<` and `<<<`.
