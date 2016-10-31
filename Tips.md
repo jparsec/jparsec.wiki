@@ -26,7 +26,8 @@ class Predicates {
   static final Parser<Expression> BOOL_LITERAL = ...; // unit testable
   ... // other atomic predicate parsers
   
-  static Parser<Predicate> predicateParser(Parser<Expression> exprParser, Parser<Relation> relParser){
+  static Parser<Predicate> predicateParser(
+      Parser<Expression> exprParser, Parser<Relation> relParser){
     ...
     //to create predicate parser.
   }
@@ -36,7 +37,8 @@ class Relations {
   static final Parser<Relation> TABLE = ...; // unit testable
   ... // other atomic relation parser
   
-  Parser<Relation> relationParser(Parser<Expression> exprParser, Parser<Predicate> predParser){
+  Parser<Relation> relationParser(
+      Parser<Expression> exprParser, Parser<Predicate> predParser){
     ...
     //to create relation parser.
   }
@@ -70,7 +72,8 @@ Parser<Relation> getRelationParser(){
 The number 1 gotcha in jparsec is ambiguity. The following code will fail:
 
 ```java
-Scanners.INTEGER.or(Scanners.DECIMAL).sepBy(Scanners.isChar(',')).parse("1,2.5");
+Scanners.INTEGER.or(Scanners.DECIMAL).sepBy(Scanners.isChar(','))
+    .parse("1,2.5");
 ```
 
 Looking from the grammar, it seems simple and valid. The first element of the list is an integer, recognized by [Scanners.INTEGER](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java); and the second element is a decimal, recognized by [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java).
@@ -80,7 +83,8 @@ The reason this fails is because [Parsers.or()](https://github.com/abailly/jpars
 The fix is easy: just flip the order of the two alternatives:
 
 ```java
-Scanners.DECIMAL.or(Scanners.INTEGER).sepBy(Scanners.isChar(',')).parse("1,2.5");
+Scanners.DECIMAL.or(Scanners.INTEGER).sepBy(Scanners.isChar(','))
+    .parse("1,2.5");
 ```
 
 Another fix is to use the `longer()` combinator. It will force [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java) to be run, even if the first alternative succeeds. The down side though, is that `longer()` runs slower.
@@ -95,14 +99,16 @@ If you have access to the source at parser creation time, you can use `token()` 
 final String source = ...;
 
 parser.token().map(token-> {
-  return new AnnotatedFoo((Foo) token.getValue(), source.substring(token.getIndex(), token.length()));
+  return new AnnotatedFoo(
+      (Foo) token.getValue(),
+      source.substring(token.getIndex(), token.length()));
 });
 ```
 
 Another possibility to retrieve the indices is using [Parsers.INDEX](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java) which is a parser producing the current index in the  source:
 
 ```java
-Mapper.curry(LocationAnnotated.class).sequence(Parsers.INDEX, fooParser, Parsers.INDEX);
+Parsers.sequence(Parsers.INDEX, fooParser, Parsers.INDEX, LocationAnnotated::new);
 
 public class LocationAnnotated<T> {
   public LocationAnnotated(int begin, T value, int end) {...}
@@ -113,7 +119,7 @@ If you don't mind the cost of parsing over the same source twice, you can do:
 
 ```java
 Parser<SourceAnnotated<T>> annotateWithSource(Parser<T> parser) {
-  return Mapper.curry(SourceAnnotated.class).sequence(parser.source().peek(), parser);
+  return Parsers.sequence(parser.source().peek(), parser, SourceAnnotated::new);
 }
 
 public class SourceAnnotated<T> {
