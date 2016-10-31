@@ -29,7 +29,8 @@ The prebuilt [Terminals.DecimalLiteral](https://github.com/abailly/jparsec/tree/
 An instance of [Terminals](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/codehaus/jparsec/Terminals.java) can be created to manage our operators:
 
 ```java
-private static final Terminals OPERATORS = Terminals.operators("+","-","*","/", "(", ")");
+private static final Terminals OPERATORS =
+    Terminals.operators("+","-","*","/", "(", ")");
 ```
 
 ### Whitespaces
@@ -39,8 +40,10 @@ This calculator allows any number of white spaces before and after any number or
 Single-line comment and block comment are also allowed and treated as white space.
 
 ```java
-static final Parser<Void> IGNORED =
-   Parsers.or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES).skipMany();
+static final Parser<Void> IGNORED = Parsers.or(
+    Scanners.JAVA_LINE_COMMENT,
+    Scanners.JAVA_BLOCK_COMMENT,
+    Scanners.WHITESPACES).skipMany();
 ```
 
 ### Put them together
@@ -48,8 +51,8 @@ static final Parser<Void> IGNORED =
 With the number literal tokenizer and the OPERATORS constant, our tokenizer will be:
 
 ```java
-static final Parser<?> TOKENIZER =
-    OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
+static final Parser<?> TOKENIZER = OPERATORS.tokenizer().cast()
+    .or(Terminals.DecimalLiteral.TOKENIZER);
 ```
 
 Note the use of `cast()` which (ab)uses Java generics to force compiler to handle properly this definition.
@@ -70,7 +73,8 @@ With the tokenizer taking care of lexical analysis, we can now focus on grammar 
 From the tokenizer, we could have two different kinds of tokens: decimal numbers and operators. To convert the decimal number token to a Double object, we use the corresponding syntactic parser for decimal literal and transform the string result:
 
 ```java
-static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
+static final Parser<Double> NUMBER =
+    Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
 ```
 
 ### Parsing Operators
@@ -98,7 +102,8 @@ At the beginning, we said we want to allow whitespace to be an alternative synta
 Therefore we have:
 
 ```java
-static final Parser<BinaryOperator> WHITESPACE_MUL = term("+","-","*","/").not().retn(BinaryOperator.MUL);
+static final Parser<BinaryOperator> WHITESPACE_MUL =
+    term("+","-","*","/").not().retn(BinaryOperator.MUL);
 ```
 
 #### Operator Precedence
@@ -173,7 +178,8 @@ static Parser<Double> calculator(Parser<Double> atom) {
 And that is almost everything we need. Oh, wait, let's pass the NUMBER parser in and hook it up with the lexer to get the final parser:
 
 ```java
-static final Parser<Double> CALCULATOR = calculator(NUMBER).from(TOKENIZER, IGNORED);
+static final Parser<Double> CALCULATOR =
+    calculator(NUMBER).from(TOKENIZER, IGNORED);
 ```
 
 And it doesn't hurt to run it and see how it happily calculates, does it?
@@ -189,12 +195,16 @@ The final parser code is as following:
 ```java
 public class Calculator {
   
-  static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
+  static final Parser<Double> NUMBER =
+      Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
      
-  private static final Terminals OPERATORS = Terminals.operators("+", "-", "*", "/", "(", ")");
+  private static final Terminals OPERATORS =
+      Terminals.operators("+", "-", "*", "/", "(", ")");
   
-  static final Parser<Void> IGNORED =
-      Parsers.or(Scanners.JAVA_LINE_COMMENT, Scanners.JAVA_BLOCK_COMMENT, Scanners.WHITESPACES).skipMany();
+  static final Parser<Void> IGNORED = Parsers.or(
+      Scanners.JAVA_LINE_COMMENT,
+      Scanners.JAVA_BLOCK_COMMENT,
+      Scanners.WHITESPACES).skipMany();
       
   static final Parser<?> TOKENIZER =
       Parsers.or(Terminals.DecimalLiteral.TOKENIZER, OPERATORS.tokenizer());
@@ -224,7 +234,8 @@ public class Calculator {
     return parser;
   }
   
-  public static final Parser<Double> CALCULATOR = calculator(NUMBER).from(TOKENIZER, IGNORED);
+  public static final Parser<Double> CALCULATOR =
+      calculator(NUMBER).from(TOKENIZER, IGNORED);
 }
 ```
 
