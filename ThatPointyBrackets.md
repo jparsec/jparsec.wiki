@@ -35,8 +35,7 @@ Luckily, the Token class carries the physical index in the original source. By u
 ```java
 public static Parser<Token> adjacent(
     Parser<List<Token>> parser, final Parser<?> otherwise) {
-  return parser.next(new Map<List<Token>, Parser<?>>() {
-    @Override public Parser<?> map(List<Token> tokens) {
+  return parser.next(tokens -> {
       if (tokens.isEmpty()) return Parsers.always();
       int offset = tokens.get(0).index();
       for (Token token : tokens) {
@@ -46,8 +45,7 @@ public static Parser<Token> adjacent(
         offset += token.length();
       }
       return Parsers.always();
-    }
-  }).atomic().source().token();
+    }).atomic().source().token();
 }
 ```
 
