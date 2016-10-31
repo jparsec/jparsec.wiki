@@ -48,7 +48,8 @@ static final Parser<Void> IGNORED =
 With the number literal tokenizer and the OPERATORS constant, our tokenizer will be:
 
 ```java
-static final Parser<?> TOKENIZER = OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
+static final Parser<?> TOKENIZER =
+    OPERATORS.tokenizer().cast().or(Terminals.DecimalLiteral.TOKENIZER);
 ```
 
 Note the use of `cast()` which (ab)uses Java generics to force compiler to handle properly this definition.
@@ -69,48 +70,7 @@ With the tokenizer taking care of lexical analysis, we can now focus on grammar 
 From the tokenizer, we could have two different kinds of tokens: decimal numbers and operators. To convert the decimal number token to a Double object, we use the corresponding syntactic parser for decimal literal and transform the string result:
 
 ```java
-static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(new Map<String, Double>() {
-      public Double map(String s){
-        return Double.valueOf(s);
-      }
-    });
-```
-
-### Modeling Operators
-
-Before proceeding to parsing the operators, let's first model them using enum. The binary operators (+, -, *, /) implement Binary to facilitate calculation; and negative operator (-) implement Unary. We will later on declare them in a OperatorTable.
-
-```java
-enum BinaryOperator implements Binary<Double> {
-  PLUS {
-    public Double map(Double a, Double b) {
-      return a + b;
-    }
-  },
-  MINUS {
-    public Double map(Double a, Double b) {
-      return a - b;
-    }
-  },
-  MUL {
-    public Double map(Double a, Double b) {
-      return a * b;
-    }
-  },
-  DIV {
-    public Double map(Double a, Double b) {
-      return a / b;
-    }
-  }
-}
-
-enum UnaryOperator implements Unary<Double> {
-  NEG {
-    public Double map(Double n) {
-      return -n;
-    }
-  }
-}
+static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
 ```
 
 ### Parsing Operators
@@ -170,11 +130,11 @@ Our target syntax should look like:
 ```java
 Parser<Doubel> unit = ...;
 Parser<Double> parser = new OperatorTable<Double>()
-    .infixl(op("+", BinaryOperator.PLUS), 10)
-    .infixl(op("-", BinaryOperator.MINUS), 10)
-    .infixl(op("*", BinaryOperator.MUL).or(WHITESPACE_MUL), 20)
-    .infixl(op("/", BinaryOperator.DIV), 20)
-    .prefix(op("-", UnaryOperator.NEG), 30)
+    .infixl(op("+", (l, r) -> l + r), 10)
+    .infixl(op("-", (l, r) -> l - r), 10)
+    .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+    .infixl(op("/", (l, r) -> l / r), 20)
+    .prefix(op("-", v -> -v), 30)
     .build(unit);
 ```
 
@@ -198,11 +158,12 @@ static Parser<Double> calculator(Parser<Double> atom) {
   Parser.Reference<Double> ref = Parser.newReference();
   Parser<Double> unit = ref.lazy().between(term("("), term(")")).or(atom);
   Parser<Double> parser = new OperatorTable<Double>()
-      .infixl(op("+", BinaryOperator.PLUS), 10)
-      .infixl(op("-", BinaryOperator.MINUS), 10)
-      .infixl(op("*", BinaryOperator.MUL).or(WHITESPACE_MUL), 20)
-      .infixl(op("/", BinaryOperator.DIV), 20)
-      .prefix(op("-", UnaryOperator.NEG), 30)
+      .infixl(op("+", (l, r) -> l + r), 10)
+      .infixl(op("-", (l, r) -> l - r), 10)
+      .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+      .infixl(op("/", (l, r) -> l / r), 20)
+      .prefix(op("-", v -> -v), 30)
+      .build(unit);
       .build(unit);
   ref.set(parser); // DO NOT FORGET THIS!
   return parser;
@@ -227,43 +188,8 @@ The final parser code is as following:
 
 ```java
 public class Calculator {
-
-  enum BinaryOperator implements Binary<Double> {
-    PLUS {
-      public Double map(Double a, Double b) {
-        return a + b;
-      }
-    },
-    MINUS {
-      public Double map(Double a, Double b) {
-        return a - b;
-      }
-    },
-    MUL {
-      public Double map(Double a, Double b) {
-        return a * b;
-      }
-    },
-    DIV {
-      public Double map(Double a, Double b) {
-        return a / b;
-      }
-    }
-  }
   
-  enum UnaryOperator implements Unary<Double> {
-    NEG {
-      public Double map(Double n) {
-        return -n;
-      }
-    }
-  }
-  
-  static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(new Map<String, Double>() {
-      public Double map(String s) {
-        return Double.valueOf(s);
-      }
-    });
+  static final Parser<Double> NUMBER = Terminals.DecimalLiteral.PARSER.map(Double::valueOf);
      
   private static final Terminals OPERATORS = Terminals.operators("+", "-", "*", "/", "(", ")");
   
@@ -288,11 +214,11 @@ public class Calculator {
     Parser.Reference<Double> ref = Parser.newReference();
     Parser<Double> unit = ref.lazy().between(term("("), term(")")).or(atom);
     Parser<Double> parser = new OperatorTable<Double>()
-        .infixl(op("+", BinaryOperator.PLUS), 10)
-        .infixl(op("-", BinaryOperator.MINUS), 10)
-        .infixl(op("*", BinaryOperator.MUL).or(WHITESPACE_MUL), 20)
-        .infixl(op("/", BinaryOperator.DIV), 20)
-        .prefix(op("-", UnaryOperator.NEG), 30)
+        .infixl(op("+", (l, r) -> l + r), 10)
+        .infixl(op("-", (l, r) -> l - r), 10)
+        .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+        .infixl(op("/", (l, r) -> l / r), 20)
+        .prefix(op("-", v -> -v), 30)
         .build(unit);
     ref.set(parser);
     return parser;
