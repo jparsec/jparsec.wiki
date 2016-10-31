@@ -21,7 +21,7 @@ An easy solution is to model "B C" as a postfix operator that applies to A (assu
 ```java
 Parser<A> foo = ...;
 Parser<A> a =
-    foo.postfix(sequence(b, c).map((_b, _c) -> _a -> new Abc(_a, _b, _c)));
+    foo.postfix(sequence(b, c, (_b, _c) -> _a -> new Abc(_a, _b, _c)));
 ```
 
 ## Infix
@@ -37,7 +37,7 @@ We can model "B C" as an infix operator that applies to A operands. Similar to a
 ```java
 Parser<A> foo = ...;
 Parser<A> a =
-    foo.infixl(sequence(b, c).map((b_, c_) -> (l, r) -> new Abca(l, b_, c_, r)));
+    foo.infixl(sequence(b, c, (b_, c_) -> (l, r) -> new Abca(l, b_, c_, r)));
 ```
 
 A real example is to parse the Java ternary conditional operator as in expressions like "conditionalExpr ? consequenceExpr : alternativeExpr", where the "? consequenceExpr :" part is the right associative infix operator applied to the conditionExpr and alternativeExpr. See Parsing Ternary Operator for details.
