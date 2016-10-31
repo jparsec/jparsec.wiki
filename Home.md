@@ -9,5 +9,4 @@ In this wiki you can find the following documentation:
 Here are some concrete grammar examples that can be helpful:
 
 * [Left Recursion](wiki/LeftRecursion)
-* [I Hate Anonymous Classes!](wiki/IHateAnonymousClasses)
 * [That Pointy Brackets](wiki/ThatPointyBrackets)
