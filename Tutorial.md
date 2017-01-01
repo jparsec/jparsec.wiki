@@ -102,8 +102,8 @@ At the beginning, we said we want to allow whitespace to be an alternative synta
 Therefore we have:
 
 ```java
-static final Parser<BinaryOperator> WHITESPACE_MUL =
-    term("+","-","*","/").not().retn(BinaryOperator.MUL);
+static final Parser<BinaryOperator<Double>> WHITESPACE_MUL =
+    term("+","-","*","/").not().retn((l, r) -> l * r);
 ```
 
 #### Operator Precedence
@@ -213,8 +213,8 @@ public class Calculator {
     return OPERATORS.token(names);
   }
   
-  static final Parser<BinaryOperator> WHITESPACE_MUL =
-      term("+", "-", "*", "/").not().retn(BinaryOperator.MUL);
+  static final Parser<BinaryOperator<Double>> WHITESPACE_MUL =
+      term("+", "-", "*", "/").not().retn((l, r) -> l * r);
   
   static <T> Parser<T> op(String name, T value) {
     return term(name).retn(value);
