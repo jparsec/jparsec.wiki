@@ -102,8 +102,7 @@ At the beginning, we said we want to allow whitespace to be an alternative synta
 Therefore we have:
 
 ```java
-static final Parser<BinaryOperator<Double>> WHITESPACE_MUL =
-    term("+","-","*","/").not().retn((l, r) -> l * r);
+static final Parser<?> WHITESPACE_MUL = term("+","-","*","/").not();
 ```
 
 #### Operator Precedence
@@ -137,7 +136,7 @@ Parser<Doubel> unit = ...;
 Parser<Double> parser = new OperatorTable<Double>()
     .infixl(op("+", (l, r) -> l + r), 10)
     .infixl(op("-", (l, r) -> l - r), 10)
-    .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+    .infixl(Parsers.or(term("*"), WHITESPACE_MUL).retn((l, r) -> l * r), 20)
     .infixl(op("/", (l, r) -> l / r), 20)
     .prefix(op("-", v -> -v), 30)
     .build(unit);
@@ -165,7 +164,7 @@ static Parser<Double> calculator(Parser<Double> atom) {
   Parser<Double> parser = new OperatorTable<Double>()
       .infixl(op("+", (l, r) -> l + r), 10)
       .infixl(op("-", (l, r) -> l - r), 10)
-      .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+      .infixl(Parsers.or(term("*"), WHITESPACE_MUL).retn((l, r) -> l * r), 20)
       .infixl(op("/", (l, r) -> l / r), 20)
       .prefix(op("-", v -> -v), 30)
       .build(unit);
@@ -213,8 +212,7 @@ public class Calculator {
     return OPERATORS.token(names);
   }
   
-  static final Parser<BinaryOperator<Double>> WHITESPACE_MUL =
-      term("+", "-", "*", "/").not().retn((l, r) -> l * r);
+  static final Parser<?> WHITESPACE_MUL = term("+", "-", "*", "/").not();
   
   static <T> Parser<T> op(String name, T value) {
     return term(name).retn(value);
@@ -226,7 +224,7 @@ public class Calculator {
     Parser<Double> parser = new OperatorTable<Double>()
         .infixl(op("+", (l, r) -> l + r), 10)
         .infixl(op("-", (l, r) -> l - r), 10)
-        .infixl(op("*", (l, r) -> l * r).or(WHITESPACE_MUL), 20)
+        .infixl(Parsers.or(term("*"), WHITESPACE_MUL).retn((l, r) -> l * r), 20)
         .infixl(op("/", (l, r) -> l / r), 20)
         .prefix(op("-", v -> -v), 30)
         .build(unit);
