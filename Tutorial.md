@@ -22,11 +22,11 @@ First, let's create our tokenizer. The tokenizer should be able to recognize dec
 
 ### Number literal
 
-The prebuilt [Terminals.DecimalLiteral](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/codehaus/jparsec/Terminals.java) can be used to tokenize decimal literals.
+The prebuilt [Terminals.DecimalLiteral](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/jparsec/Terminals.java) can be used to tokenize decimal literals.
 
 ### Operators
 
-An instance of [Terminals](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/codehaus/jparsec/Terminals.java) can be created to manage our operators:
+An instance of [Terminals](https://github.com/abailly/jparsec/tree/master/jparsec/src/main/java/org/jparsec/Terminals.java) can be created to manage our operators:
 
 ```java
 private static final Terminals OPERATORS =

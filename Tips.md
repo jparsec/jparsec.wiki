@@ -76,9 +76,9 @@ Scanners.INTEGER.or(Scanners.DECIMAL).sepBy(Scanners.isChar(','))
     .parse("1,2.5");
 ```
 
-Looking from the grammar, it seems simple and valid. The first element of the list is an integer, recognized by [Scanners.INTEGER](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java); and the second element is a decimal, recognized by [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java).
+Looking from the grammar, it seems simple and valid. The first element of the list is an integer, recognized by [Scanners.INTEGER](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Scanners.java); and the second element is a decimal, recognized by [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Scanners.java).
 
-The reason this fails is because [Parsers.or()](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java) runs alternative parsers from left to right. When "2.5" is encountered, [Scanners.INTEGER](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java) is tried first, which succeeds by matching "2". Since the first alternative succeeds, the rest won't get a chance to run, leaving the ".5" part unparsed.
+The reason this fails is because [Parsers.or()](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Parsers.java) runs alternative parsers from left to right. When "2.5" is encountered, [Scanners.INTEGER](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Scanners.java) is tried first, which succeeds by matching "2". Since the first alternative succeeds, the rest won't get a chance to run, leaving the ".5" part unparsed.
 
 The fix is easy: just flip the order of the two alternatives:
 
@@ -87,7 +87,7 @@ Scanners.DECIMAL.or(Scanners.INTEGER).sepBy(Scanners.isChar(','))
     .parse("1,2.5");
 ```
 
-Another fix is to use the `longer()` combinator. It will force [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Scanners.java) to be run, even if the first alternative succeeds. The down side though, is that `longer()` runs slower.
+Another fix is to use the `longer()` combinator. It will force [Scanners.DECIMAL](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Scanners.java) to be run, even if the first alternative succeeds. The down side though, is that `longer()` runs slower.
 
 ## Working with position in source
 
@@ -105,7 +105,7 @@ parser.token().map(token-> {
 });
 ```
 
-Another possibility to retrieve the indices is using [Parsers.INDEX](https://github.com/abailly/jparsec/blob/master/src/main/java/org/codehaus/jparsec/Parsers.java) which is a parser producing the current index in the  source:
+Another possibility to retrieve the indices is using [Parsers.INDEX](https://github.com/abailly/jparsec/blob/master/src/main/java/org/jparsec/Parsers.java) which is a parser producing the current index in the  source:
 
 ```java
 Parsers.sequence(Parsers.INDEX, fooParser, Parsers.INDEX, LocationAnnotated::new);
