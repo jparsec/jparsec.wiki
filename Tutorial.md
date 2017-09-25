@@ -132,7 +132,7 @@ Jparsec provides support for operator precedence grammar and automatically handl
 Our target syntax should look like:
 
 ```java
-Parser<Doubel> unit = ...;
+Parser<Double> unit = ...;
 Parser<Double> parser = new OperatorTable<Double>()
     .infixl(op("+", (l, r) -> l + r), 10)
     .infixl(op("-", (l, r) -> l - r), 10)
